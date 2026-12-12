@@ -91,6 +91,7 @@ class _WindowTileState extends State<WindowTile> {
               trailing: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  _AutoSuspendButton(),
                   _FavoriteButton(),
                   _DetailsButton(),
                 ],
@@ -132,6 +133,31 @@ class _FavoriteButton extends StatelessWidget {
       tooltip: (isFavorite)
           ? AppLocalizations.of(context)!.favoriteButtonTooltipRemove
           : AppLocalizations.of(context)!.favoriteButtonTooltipAdd,
+    );
+  }
+}
+
+/// Button to toggle whether a window's application is suspended automatically
+/// when its window loses focus (minimized, alt-tabbed away from, etc.).
+class _AutoSuspendButton extends StatelessWidget {
+  const _AutoSuspendButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final appsListCubit = context.read<AppsListCubit>();
+
+    final window = context.select((WindowCubit cubit) => cubit.state.window);
+    final isAutoSuspend = window.process.isAutoSuspend;
+
+    return IconButton(
+      icon: Icon(
+        (isAutoSuspend) ? Icons.bedtime : Icons.bedtime_outlined,
+        color: (isAutoSuspend) ? Colors.indigo[300] : null,
+      ),
+      onPressed: () => appsListCubit.setAutoSuspend(window, !isAutoSuspend),
+      tooltip: (isAutoSuspend)
+          ? AppLocalizations.of(context)!.autoSuspendButtonTooltipRemove
+          : AppLocalizations.of(context)!.autoSuspendButtonTooltipAdd,
     );
   }
 }

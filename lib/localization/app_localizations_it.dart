@@ -9,6 +9,13 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String get autoSuspendButtonTooltipAdd =>
+      'Sospendi automaticamente se ridotta a icona o non in primo piano';
+
+  @override
+  String get autoSuspendButtonTooltipRemove => 'Interrompi la sospensione automatica';
+
+  @override
   String get cancel => 'Cancella';
 
   @override

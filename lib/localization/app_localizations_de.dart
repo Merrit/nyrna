@@ -9,6 +9,13 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get autoSuspendButtonTooltipAdd =>
+      'Automatisch anhalten, wenn minimiert oder nicht im Fokus';
+
+  @override
+  String get autoSuspendButtonTooltipRemove => 'Nicht mehr automatisch anhalten';
+
+  @override
   String get cancel => 'Abbrechen';
 
   @override

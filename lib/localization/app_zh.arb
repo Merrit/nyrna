@@ -1,5 +1,7 @@
 {
   "@@locale": "zh",
+  "autoSuspendButtonTooltipAdd": "最小化或失去焦点时自动挂起",
+  "autoSuspendButtonTooltipRemove": "停止自动挂起",
   "cancel": "取消",
   "@cancel": {
     "description": "Label for a cancel button"

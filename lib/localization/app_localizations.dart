@@ -102,6 +102,18 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// Tooltip for the button that marks an app to be suspended automatically when its window is minimized or loses focus
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-suspend when minimized or unfocused'**
+  String get autoSuspendButtonTooltipAdd;
+
+  /// Tooltip for the button that stops an app from being suspended automatically
+  ///
+  /// In en, this message translates to:
+  /// **'Stop auto-suspending'**
+  String get autoSuspendButtonTooltipRemove;
+
   /// Label for a cancel button
   ///
   /// In en, this message translates to:

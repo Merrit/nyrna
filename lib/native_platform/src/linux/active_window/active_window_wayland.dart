@@ -28,7 +28,11 @@ class ActiveWindowWayland {
         log.t('Active window update: $windowString');
         final windowJson = jsonDecode(windowString);
         final pid = int.tryParse(windowJson['pid'].toString());
-        if (pid == null) return;
+        if (pid == null || pid <= 0) {
+          // Nothing has focus, e.g. the last window was minimized.
+          linux.activeWindow = null;
+          return;
+        }
         final executable = await linux.getExecutableName(pid);
 
         final process = Process(

@@ -1,5 +1,7 @@
 {
   "@@locale": "de",
+  "autoSuspendButtonTooltipAdd": "Automatisch anhalten, wenn minimiert oder nicht im Fokus",
+  "autoSuspendButtonTooltipRemove": "Nicht mehr automatisch anhalten",
   "cancel": "Abbrechen",
   "confirm": "Bestätigen",
   "@_DETAILS_DIALOG": {},

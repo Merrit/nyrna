@@ -27,7 +27,35 @@ class AppWindow {
     });
   }
 
-  void close() => exit(0);
+  /// Callbacks run just before the app exits, e.g. to resume processes that
+  /// were suspended automatically.
+  static final List<Future<void> Function()> _exitHandlers = [];
+
+  /// Register [handler] to run before the app exits via [close].
+  static void addExitHandler(Future<void> Function() handler) {
+    _exitHandlers.add(handler);
+  }
+
+  static void removeExitHandler(Future<void> Function() handler) {
+    _exitHandlers.remove(handler);
+  }
+
+  /// Run every registered exit handler, each with a short timeout so a stuck
+  /// handler can never prevent the app from quitting.
+  static Future<void> runExitHandlers() async {
+    for (final handler in List.of(_exitHandlers)) {
+      try {
+        await handler().timeout(const Duration(seconds: 3));
+      } catch (e) {
+        log.e('Exit handler failed', error: e);
+      }
+    }
+  }
+
+  Future<void> close() async {
+    await runExitHandlers();
+    exit(0);
+  }
 
   Future<void> hide() async => await windowManager.hide();
 

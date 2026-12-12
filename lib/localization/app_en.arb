@@ -1,5 +1,13 @@
 {
   "@@locale": "en",
+  "autoSuspendButtonTooltipAdd": "Auto-suspend when minimized or unfocused",
+  "@autoSuspendButtonTooltipAdd": {
+    "description": "Tooltip for the button that marks an app to be suspended automatically when its window is minimized or loses focus"
+  },
+  "autoSuspendButtonTooltipRemove": "Stop auto-suspending",
+  "@autoSuspendButtonTooltipRemove": {
+    "description": "Tooltip for the button that stops an app from being suspended automatically"
+  },
   "cancel": "Cancel",
   "@cancel": {
     "description": "Label for a cancel button"

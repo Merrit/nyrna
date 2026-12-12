@@ -1,5 +1,7 @@
 {
   "@@locale": "it",
+  "autoSuspendButtonTooltipAdd": "Sospendi automaticamente se ridotta a icona o non in primo piano",
+  "autoSuspendButtonTooltipRemove": "Interrompi la sospensione automatica",
   "cancel": "Cancella",
   "confirm": "Conferma",
   "@_DETAILS_DIALOG": {},

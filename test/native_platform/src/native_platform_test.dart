@@ -29,7 +29,8 @@ Future<void> main() async {
       await platform.checkActiveWindow();
       final activeWindow = platform.activeWindow;
       expect(activeWindow, isA<Window>());
-      expect(activeWindow!.id, isPositive);
+      // Window ids are strings: numeric on X11 / Win32, UUIDs on KDE Wayland.
+      expect(activeWindow!.id, isNotEmpty);
       expect(activeWindow.process.pid, isPositive);
     });
   });

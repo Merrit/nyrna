@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../logs/logging_manager.dart';
+import '../../window/app_window.dart';
 import 'shortcuts_manager.dart';
 
 /// Shortcuts that are available everywhere in the app.
@@ -52,6 +53,7 @@ class QuitAction extends Action<QuitIntent> {
   @override
   Object? invoke(QuitIntent intent) {
     log.i('Quit requested, exiting.');
-    exit(0);
+    AppWindow.runExitHandlers().whenComplete(() => exit(0));
+    return null;
   }
 }

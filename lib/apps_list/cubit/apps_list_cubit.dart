@@ -8,6 +8,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../../settings/cubit/settings_cubit.dart';
 import '../../active_window/active_window.dart';
 import '../../app_version/app_version.dart';
+import '../../auto_suspend/auto_suspend_watcher.dart';
 import '../../hotkey/global/hotkey_service.dart';
 import '../../logs/logs.dart';
 import '../../native_platform/native_platform.dart';
@@ -29,6 +30,10 @@ class AppsListCubit extends Cubit<AppsListState> {
   final SystemTrayManager _systemTrayManager;
   final AppVersion _appVersion;
 
+  /// Suspends / resumes apps marked for auto-suspend as they lose / regain
+  /// focus.
+  late final AutoSuspendWatcher _autoSuspendWatcher;
+
   AppsListCubit({
     required AppWindow appWindow,
     required HotkeyService hotkeyService,
@@ -48,10 +53,20 @@ class AppsListCubit extends Cubit<AppsListState> {
        _systemTrayManager = systemTrayManager,
        _appVersion = appVersion,
        super(AppsListState.initial()) {
+    _autoSuspendWatcher = AutoSuspendWatcher(
+      nativePlatform: nativePlatform,
+      processRepository: processRepository,
+      storage: storage,
+      onProcessStatusChanged: () async {
+        if (!isClosed) await _fetchWindows();
+      },
+    );
+    AppWindow.addExitHandler(_autoSuspendWatcher.dispose);
     _initialize();
   }
 
   Future<void> _initialize() async {
+    await _autoSuspendWatcher.initialize();
     await _fetchWindows();
     emit(state.copyWith(loading: false));
     setAutoRefresh(
@@ -75,6 +90,16 @@ class AppsListCubit extends Cubit<AppsListState> {
 
     // Update windows with favorite data.
     windows = await _windowsWithFavoriteData(windows);
+
+    // Update windows with auto-suspend data.
+    windows = windows.map((window) {
+      final isAutoSuspend = _autoSuspendWatcher.isMarked(
+        window.process.executable,
+      );
+      return window.copyWith(
+        process: window.process.copyWith(isAutoSuspend: isAutoSuspend),
+      );
+    }).toList();
 
     for (var i = 0; i < windows.length; i++) {
       windows[i] = await _refreshWindowProcess(windows[i]);
@@ -158,6 +183,17 @@ class AppsListCubit extends Cubit<AppsListState> {
     }
 
     await _storage.saveValue(key: 'favorites', value: favorites);
+    await manualRefresh();
+  }
+
+  /// Mark or unmark a window's application for auto-suspend.
+  ///
+  /// When marked, the application's process is suspended automatically once
+  /// its window loses focus (minimized, alt-tabbed away from, etc.). Like
+  /// favorites, this applies to every window of the same executable and
+  /// persists across restarts.
+  Future<void> setAutoSuspend(Window window, bool autoSuspend) async {
+    await _autoSuspendWatcher.setMarked(window.process.executable, autoSuspend);
     await manualRefresh();
   }
 
@@ -365,6 +401,8 @@ class AppsListCubit extends Cubit<AppsListState> {
   @override
   Future<void> close() async {
     _timer?.cancel();
+    AppWindow.removeExitHandler(_autoSuspendWatcher.dispose);
+    await _autoSuspendWatcher.dispose();
     await super.close();
   }
 }

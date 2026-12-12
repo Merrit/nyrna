@@ -28,6 +28,11 @@ abstract class Process with _$Process {
     @Default(false) //
     bool isFavorite,
 
+    /// Whether the application has been marked to be suspended automatically
+    /// when its window loses focus (minimized, alt-tabbed away from, etc.).
+    @Default(false) //
+    bool isAutoSuspend,
+
     /// The Process ID (PID) of the given process.
     required int pid,
 

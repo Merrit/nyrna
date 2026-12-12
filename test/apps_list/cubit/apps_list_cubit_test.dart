@@ -531,6 +531,49 @@ void main() {
       });
     });
 
+    group('auto-suspend:', () {
+      test('setAutoSuspend(true) persists and marks the window', () async {
+        when(
+          nativePlatform.windows(showHidden: anyNamed('showHidden')),
+        ).thenAnswer((_) async => [msPaintWindow, mpvWindow1]);
+        await cubit.manualRefresh();
+        expect(msPaintWindowState.process.isAutoSuspend, false);
+
+        await cubit.setAutoSuspend(msPaintWindow, true);
+
+        final captured = verify(
+          storage.saveValue(
+            key: 'autoSuspend',
+            value: captureAnyNamed('value'),
+          ),
+        ).captured;
+        expect(captured.single, contains(msPaintProcess.executable));
+        expect(msPaintWindowState.process.isAutoSuspend, true);
+        expect(mpvWindow1State.process.isAutoSuspend, false);
+
+        await cubit.close();
+      });
+
+      test('setAutoSuspend(false) removes the mark', () async {
+        when(
+          nativePlatform.windows(showHidden: anyNamed('showHidden')),
+        ).thenAnswer((_) async => [msPaintWindow]);
+        await cubit.setAutoSuspend(msPaintWindow, true);
+        await cubit.setAutoSuspend(msPaintWindow, false);
+
+        final captured = verify(
+          storage.saveValue(
+            key: 'autoSuspend',
+            value: captureAnyNamed('value'),
+          ),
+        ).captured;
+        expect(captured.last, isNot(contains(msPaintProcess.executable)));
+        expect(msPaintWindowState.process.isAutoSuspend, false);
+
+        await cubit.close();
+      });
+    });
+
     group('refreshWindows:', () {
       test('manualRefresh fetches updated window list from NativePlatform', () async {
         when(

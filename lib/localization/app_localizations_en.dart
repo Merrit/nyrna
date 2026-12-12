@@ -9,6 +9,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get autoSuspendButtonTooltipAdd => 'Auto-suspend when minimized or unfocused';
+
+  @override
+  String get autoSuspendButtonTooltipRemove => 'Stop auto-suspending';
+
+  @override
   String get cancel => 'Cancel';
 
   @override

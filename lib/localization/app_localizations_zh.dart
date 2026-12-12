@@ -9,6 +9,12 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get autoSuspendButtonTooltipAdd => '最小化或失去焦点时自动挂起';
+
+  @override
+  String get autoSuspendButtonTooltipRemove => '停止自动挂起';
+
+  @override
   String get cancel => '取消';
 
   @override

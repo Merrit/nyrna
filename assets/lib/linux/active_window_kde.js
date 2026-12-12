@@ -13,12 +13,13 @@ function windowToJson(window) {
 }
 
 function sendActiveWindowUpdate(window) {
-    if (!window) {
-        print('No active window');
-        return;
-    }
+    // When nothing has focus (e.g. the last window was minimized) report an
+    // empty window so Nyrna doesn't keep a stale active window around.
+    let windowJson = window
+        ? windowToJson(window)
+        : JSON.stringify({ caption: '', pid: 0, internalId: '' });
 
-    let windowJson = windowToJson(window);
+    if (!window) print('No active window');
 
     callDBus(
         'codes.merritt.Nyrna',
