@@ -517,10 +517,12 @@ Make sure these are installed on your host system.''',
   @override
   Future<void> dispose() async {
     await _scriptOutputSubscription?.cancel();
-    await kwin.unloadScript(_kdeWaylandScriptName);
-    await kwin.unloadScript(ActiveWindowWayland.kdeScriptName);
-    await kwin.unloadScript('nyrna_minimize');
-    await kwin.unloadScript('nyrna_restore');
+    if (sessionType.environment == DesktopEnvironment.kde) {
+      await kwin.unloadScript(_kdeWaylandScriptName);
+      await kwin.unloadScript(ActiveWindowWayland.kdeScriptName);
+      await kwin.unloadScript('nyrna_minimize');
+      await kwin.unloadScript('nyrna_restore');
+    }
     await kwin.dispose();
     await nyrnaDbus.dispose();
     await ActiveWindowWayland.dispose();
