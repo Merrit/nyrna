@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import '../../typedefs.dart';
 import '../../../../logs/logging_manager.dart';
 import '../../../native_platform.dart';
 import '../linux.dart';
@@ -65,10 +66,12 @@ class ActiveWindowWayland {
   static const Duration _timeout = Duration(seconds: 2);
   static const Duration _pollInterval = Duration(milliseconds: 100);
 
-  static Future<void> fetch(Linux linux) async {
+  static Future<void> fetch(Linux linux, RunFunction run) async {
     switch (linux.sessionType.environment) {
       case DesktopEnvironment.kde:
         await _waitForActiveWindow(linux);
+      case DesktopEnvironment.hyprland:
+        await _fetchHyprlandActiveWindow(linux, run);
       case DesktopEnvironment.gnome:
         // TODO: A GNOME Shell extension approach would be needed for GNOME Wayland.
         throw UnimplementedError('GNOME Wayland support is not yet implemented');
@@ -78,6 +81,27 @@ class ActiveWindowWayland {
           '${linux.sessionType.environment}',
         );
     }
+  }
+  static Future<void> _fetchHyprlandActiveWindow(Linux linux, RunFunction run) async {
+    final result = await run('hyprctl', ['-j', 'activewindow']);
+    final json = jsonDecode(result.stdout as String);
+
+    if (json is! Map || json['pid'] == null) {
+      log.w('Hyprland reported no active window.');
+      linux.activeWindow = null;
+      return;
+    }
+
+    final pid = json['pid'] as int;
+    linux.activeWindow = Window(
+      id: json['address'] as String,
+      process: Process(
+        pid: pid,
+        executable: await linux.getExecutableName(pid),
+        status: ProcessStatus.unknown,
+      ),
+      title: json['title'] as String,
+    );
   }
 
   static Future<void> _waitForActiveWindow(Linux linux) async {

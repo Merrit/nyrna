@@ -87,7 +87,7 @@ Unable to determine session type. The XDG_SESSION_TYPE environment variable is s
 Please note that Wayland is not currently supported.''';
 
     const waylandNotSupportedMsg = '''
-Wayland is currently supported only on KDE Plasma.
+Wayland is currently supported only on KDE Plasma and Hyprland.
 
 For other desktop environments, only xwayland apps will be detected.
 
@@ -115,8 +115,14 @@ Otherwise, [consider signing in using X11 instead](https://docs.fedoraproject.or
 
     switch (sessionType.displayProtocol) {
       case DisplayProtocol.wayland:
-        if (sessionType.environment == DesktopEnvironment.kde) {
-          log.i('KDE Wayland session detected and is supported, proceeding.');
+      
+        const supportedWaylandEnvironments = {
+          DesktopEnvironment.kde,
+          DesktopEnvironment.hyprland,
+        };
+
+        if (supportedWaylandEnvironments.contains(sessionType.environment)) {
+          log.i('${sessionType.environment.name} Wayland session detected and is supported, proceeding.');
         } else {
           log.w(waylandNotSupportedMsg);
           emit(state.copyWith(linuxSessionMessage: waylandNotSupportedMsg));

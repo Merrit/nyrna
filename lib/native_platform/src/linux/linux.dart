@@ -159,6 +159,8 @@ class Linux implements NativePlatform {
 
   Future<List<Window>> _getWindowsWayland(bool showHidden) async {
     switch (sessionType.environment) {
+      case DesktopEnvironment.hyprland:
+        return await _getWindowsHyprlandWayland(showHidden);
       case DesktopEnvironment.kde:
         return await _getWindowsKdeWayland(showHidden);
       default:
@@ -170,6 +172,33 @@ class Linux implements NativePlatform {
         );
         return await _getWindowsX11(showHidden);
     }
+  }
+
+  Future<List<Window>> _getWindowsHyprlandWayland(bool showHidden) async {
+    final clients = jsonDecode((await _run('hyprctl', ['-j', 'clients'])).stdout) as List;
+    final monitors = jsonDecode((await _run('hyprctl', ['-j', 'monitors'])).stdout) as List;
+    final visible = {for (final m in monitors) m['activeWorkspace']['id'] as int};
+
+    final windows = <Window>[];
+    for (final c in clients) {
+      if (c['mapped'] != true || (c['title'] as String).isEmpty) continue;
+      if (!showHidden && !visible.contains(c['workspace']['id'])) continue;
+      final pid = c['pid'] as int;
+      final executable = await getExecutableName(pid);
+      if (_filteredWindows.contains(executable)) continue;
+
+      final process = Process(
+        pid: pid,
+        executable: executable,
+        status: ProcessStatus.unknown,
+      );
+      windows.add(Window(
+        id: c['address'],
+        process: process,
+        title: c['title'],
+      ));
+    }
+    return windows;
   }
 
   Future<List<Window>> _getWindowsKdeWayland(bool showHidden) async {
@@ -281,10 +310,14 @@ class Linux implements NativePlatform {
   // Verify required tools are present on the system.
   @override
   Future<bool> checkDependencies() async {
-    if (sessionType.displayProtocol == DisplayProtocol.wayland &&
-        sessionType.environment == DesktopEnvironment.kde) {
+    final isWayland = sessionType.displayProtocol == DisplayProtocol.wayland;
+    if (isWayland && sessionType.environment == DesktopEnvironment.kde) {
       // KDE Wayland uses KWin D-Bus scripting.  If initialization succeeded,
       // the interface is available; no additional binary dependencies to check.
+      return true;
+    }
+    if (isWayland && sessionType.environment == DesktopEnvironment.hyprland) {
+      // hyprctl ships with Hyprland, so there are no extra dependencies to check.
       return true;
     }
 
@@ -323,6 +356,8 @@ Make sure these are installed on your host system.''',
     switch (sessionType.displayProtocol) {
       case DisplayProtocol.wayland:
         switch (sessionType.environment) {
+          case DesktopEnvironment.hyprland:
+            return true;
           case DesktopEnvironment.kde:
             return await _minimizeWindowWaylandKDE(windowId);
           default:
@@ -416,8 +451,10 @@ Make sure these are installed on your host system.''',
     switch (sessionType.displayProtocol) {
       case DisplayProtocol.wayland:
         switch (sessionType.environment) {
+          case DesktopEnvironment.hyprland:
+            return true;
           case DesktopEnvironment.kde:
-            return await _restoreWindowWaylandKDE(windowId);
+            return await _minimizeWindowWaylandKDE(windowId);
           default:
             // For non-KDE Wayland (e.g. GNOME), window listing falls back to
             // X11/wmctrl, so window IDs are X11 integers — use xdotool.
