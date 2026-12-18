@@ -318,7 +318,7 @@ class Linux implements NativePlatform {
     }
     if (isWayland && sessionType.environment == DesktopEnvironment.hyprland) {
       // hyprctl ships with Hyprland, so there are no extra dependencies to check.
-      return true;
+      return await _checkHyprctl();
     }
 
     // X11 (or unknown protocol) — verify wmctrl and xdotool are present.
@@ -347,6 +347,27 @@ Make sure these are installed on your host system.''',
     }
 
     return dependenciesAvailable;
+  }
+  
+  /// Verify that hyprctl is present on the system.
+  Future<bool> _checkHyprctl() async {
+    final hyprctlResult = await _run('bash', [
+      '-c',
+      'command -v hyprctl >/dev/null 2>&1 || { echo >&2 "hyprctl is required but it\'s not installed."; exit 1; }',
+    ]);
+
+    final hyprctlAvailable = hyprctlResult.stderr.toString().trim() == '';
+
+    if (!hyprctlAvailable) {
+      log.e(
+        '''
+  Dependency check failed!
+  hyprctl available: $hyprctlAvailable
+  Make sure Hyprland's hyprctl is installed on your host system.''',
+      );
+    }
+
+    return hyprctlAvailable;
   }
 
   @override
