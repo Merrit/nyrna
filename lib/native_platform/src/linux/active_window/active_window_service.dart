@@ -14,7 +14,7 @@ class ActiveWindowService {
   Future<void> fetch() async {
     switch (_linux.sessionType.displayProtocol) {
       case DisplayProtocol.wayland:
-        await ActiveWindowWayland.fetch(_linux);
+        await ActiveWindowWayland.fetch(_linux, _run);
       case DisplayProtocol.x11:
         await ActiveWindowX11.fetch(_linux, _run);
       case DisplayProtocol.unknown:

@@ -28,6 +28,9 @@ enum DesktopEnvironment {
   /// XFCE desktop environment.
   xfce,
 
+  /// Hyprland window manager.
+  hyprland,
+
   /// Unknown desktop environment.
   unknown;
 
