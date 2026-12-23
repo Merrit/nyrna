@@ -58,7 +58,7 @@ dependency_overrides:
   # Fix compile failure: https://github.com/leanflutter/hotkey_manager/pull/66
   hotkey_manager_linux:
     git:
-      url: https://github.com/gepbird/hotkey_manager.git
+      url: https://github.com/leanflutter/hotkey_manager.git
       path: packages/hotkey_manager_linux
       ref: 1b31e3ca4ab017ee72f54a7065b2073a88403d61
   hotkey_manager_windows:
