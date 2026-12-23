@@ -14,7 +14,6 @@ Generated*
 # Packaging
 *.AppImage
 *.exe
-*.snap
 *.tar.gz
 *.zsync
 appimage-builder-cache

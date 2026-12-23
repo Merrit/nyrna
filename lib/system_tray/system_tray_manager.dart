@@ -25,7 +25,7 @@ class SystemTrayManager {
 
     final String iconPath;
 
-    if (runningInFlatpak() || runningInSnap()) {
+    if (runningInFlatpak()) {
       // When running in Flatpak the icon must be specified by the icon's name, not the path.
       iconPath = kPackageId;
     } else {
