@@ -38,6 +38,9 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "packaging/**" # flatpak-builder dir will kill the analyzer
+    - build/**
+    - windows/**
+    - linux/**
 
 formatter:
   trailing_commas: preserve
